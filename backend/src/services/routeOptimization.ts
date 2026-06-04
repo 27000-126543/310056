@@ -215,6 +215,7 @@ export const optimizeDeliveryRoutes = async (
 
   await DeliveryRouteModel.create({
     routeNo: generateOrderNo('RT'),
+    deliveryDate: deliveryDay,
     stores: routeStores,
     totalDistance: adjustedTotalDistance,
     totalEstimatedTime: adjustedTotalTime,

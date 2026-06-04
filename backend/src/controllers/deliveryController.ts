@@ -14,30 +14,41 @@ import { notifyDeliveryDeparted } from '../services/notification';
 export const generateDeliveryRoutes = async (req: AuthRequest, res: Response) => {
   try {
     const { deliveryDate, trafficCondition } = req.body;
+    const targetDate = deliveryDate ? new Date(deliveryDate) : new Date();
+    const startOfDay = dayjs(targetDate).startOf('day').toDate();
+    const endOfDay = dayjs(targetDate).endOf('day').toDate();
     
     await DeliveryRouteModel.deleteMany({
       status: 'planned',
-      createdAt: {
-        $gte: dayjs().startOf('day').toDate()
+      deliveryDate: {
+        $gte: startOfDay,
+        $lte: endOfDay
       }
     });
 
-    await optimizeDeliveryRoutes(
-      deliveryDate ? new Date(deliveryDate) : new Date(),
-      trafficCondition || 'normal'
-    );
+    await optimizeDeliveryRoutes(targetDate, trafficCondition || 'normal');
 
     const routes = await DeliveryRouteModel.find({
       status: 'planned',
-      createdAt: {
-        $gte: dayjs().startOf('day').toDate()
+      deliveryDate: {
+        $gte: startOfDay,
+        $lte: endOfDay
       }
-    }).populate('stores.storeId', 'name code address')
-      .populate('stores.orderIds', 'orderNo totalAmount');
+    })
+      .populate('stores.storeId', 'name code address phone longitude latitude')
+      .populate({
+        path: 'stores.orderIds',
+        select: 'orderNo totalAmount items deliveryDate status',
+        populate: {
+          path: 'items.dishId',
+          select: 'name code unit'
+        }
+      });
 
     res.json(routes);
   } catch (error) {
-    res.status(500).json({ message: '生成配送路线失败', error });
+    console.error('生成配送路线失败:', error);
+    res.status(500).json({ message: '生成配送路线失败', error: (error as Error).message });
   }
 };
 

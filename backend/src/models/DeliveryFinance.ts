@@ -8,6 +8,7 @@ const DeliveryRouteSchema: Schema = new Schema(
     routeNo: { type: String, required: true, unique: true },
     driverId: { type: Schema.Types.ObjectId, ref: 'User' },
     vehicleNo: String,
+    deliveryDate: { type: Date, required: true },
     departureTime: Date,
     arrivalTime: Date,
     stores: [

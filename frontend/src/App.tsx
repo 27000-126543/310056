@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spin } from 'antd';
-import { useAuthStore } from './store';
+import { useAuthStore, useNotificationStore } from './store';
+import { initSocket, disconnectSocket } from './utils/socket';
 import Login from './pages/Login';
 import MainLayout from './components/MainLayout';
 import Dashboard from './pages/Dashboard';
@@ -20,17 +21,28 @@ import NotificationCenter from './pages/NotificationCenter';
 
 const App: React.FC = () => {
   const { token, loadUser, user } = useAuthStore();
+  const { fetchUnreadCount } = useNotificationStore();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const init = async () => {
       if (token) {
         await loadUser();
+        initSocket();
+        fetchUnreadCount();
       }
       setLoading(false);
     };
     init();
-  }, [token, loadUser]);
+  }, [token, loadUser, fetchUnreadCount]);
+
+  useEffect(() => {
+    if (token) {
+      initSocket();
+    } else {
+      disconnectSocket();
+    }
+  }, [token]);
 
   if (loading) {
     return (

@@ -180,6 +180,7 @@ export interface DeliveryRoute {
   routeNo: string;
   driverId: string;
   vehicleNo: string;
+  deliveryDate: Date;
   departureTime?: Date;
   arrivalTime?: Date;
   stores: {
