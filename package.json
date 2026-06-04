@@ -1,0 +1,19 @@
+{
+  "name": "restaurant-chain-management",
+  "private": true,
+  "version": "1.0.0",
+  "description": "大型连锁餐饮品牌中央厨房与门店配送全流程智能管理系统",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "start": "npm --prefix backend start"
+  },
+  "author": "System",
+  "license": "MIT"
+}
